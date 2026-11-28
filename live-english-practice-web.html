@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Live English Practice — 只练对话</title>
+<style>
+:root{
+--bg:#f6f3ec; --surface:#fffdf8; --surface2:#efe9db; --ink:#1c2420; --muted:#5c665f;
+--line:#ddd5c2; --teal:#0f5c4d; --teal-ink:#ffffff; --amber:#c47a12; --amber-bg:#fdf0d5;
+--bubble-ai:#ffffff; --bubble-me:#0f5c4d; --bubble-me-ink:#fff; --danger:#b42318; --ok:#177245;
+--radius:14px; --shadow:0 6px 24px rgba(28,36,32,.08);
+}
+@media (prefers-color-scheme: dark){
+:root{ --bg:#121613; --surface:#1b211d; --surface2:#242c27; --ink:#eef2ec; --muted:#a7b3aa;
+--line:#333d36; --teal:#2f9e83; --teal-ink:#0b1512; --amber:#e8a33d; --amber-bg:#3a2f18;
+--bubble-ai:#232b26; --bubble-me:#2f9e83; --bubble-me-ink:#0b1512; --shadow:0 6px 24px rgba(0,0,0,.35);}
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.55;-webkit-tap-highlight-color:transparent}
+button,select,input,textarea{font:inherit;min-height:44px}
+button{cursor:pointer}
+.wrap{max-width:760px;margin:0 auto;padding:14px 14px 300px}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:28px;line-height:1.15;margin:6px 0 4px;font-weight:700;letter-spacing:-.02em}
+.sub{color:var(--muted);font-size:14px;margin:0 0 12px}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;text-align:center}
+.stat b{display:block;font-size:20px;line-height:1.1}
+.stat span{font-size:12px;color:var(--muted)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.tab{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:10px;font-weight:700}
+.tab[aria-selected="true"]{background:var(--teal);color:var(--teal-ink);border-color:var(--teal)}
+.topics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 14px}
+@media(max-width:380px){.topics{grid-template-columns:1fr}}
+.topic{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px}
+.topic strong{display:block;font-size:14px}
+.topic span{font-size:13px;color:var(--muted);display:block;margin-top:2px}
+.topic[aria-pressed="true"]{border-color:var(--teal);outline:2px solid var(--teal)}
+.chat{display:flex;flex-direction:column;gap:10px;margin:8px 0}
+.msg{max-width:88%;padding:11px 14px;border-radius:16px;font-size:16px;overflow-wrap:anywhere;scroll-margin-bottom:264px}
+.feedback,.card{scroll-margin-bottom:264px}
+.msg.who{font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.65;display:block;margin-bottom:3px;font-family:-apple-system,sans-serif}
+.msg.ai{align-self:flex-start;background:var(--bubble-ai);border:1px solid var(--line);border-bottom-left-radius:4px;font-family:Georgia,serif}
+.msg.me{align-self:flex-end;background:var(--bubble-me);color:var(--bubble-me-ink);border-bottom-right-radius:4px}
+.msg.sys{align-self:center;background:var(--surface2);color:var(--muted);font-size:13px;max-width:95%;text-align:center}
+.msg.hear{margin-top:8px;min-height:36px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:inherit;font-size:13px}
+.feedback{background:var(--amber-bg);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;margin:4px 0 10px;font-size:14px;display:none}
+.feedback.show{display:block}
+.feedback h3{margin:0 0 6px;font-size:13px;color:var(--amber)}
+.feedback p{margin:4px 0}
+.feedback.natural{font-family:Georgia,serif;font-size:16px}
+.feedback button{margin-top:6px;margin-right:6px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:6px 14px;min-height:38px;font-size:13px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin:14px 0;box-shadow:var(--shadow)}
+.card h2{margin:0 0 8px;font-size:17px}
+.card p,.card li{font-size:14px}
+.card ul{margin:6px 0;padding-left:20px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 16px;font-weight:600}
+.btn.primary{background:var(--teal);color:var(--teal-ink);border-color:var(--teal)}
+.btn.ghost{background:transparent}
+.btn[aria-pressed="true"]{background:var(--teal);color:var(--teal-ink);border-color:var(--teal)}
+select{border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:6px 10px}
+.phrase{border-top:1px dashed var(--line);padding:8px 0;font-family:Georgia,serif;font-size:15px}
+.phrase small{display:block;font-family:-apple-system,sans-serif;color:var(--muted);font-size:12px}
+.rec{border-top:1px dashed var(--line);padding:9px 0;font-size:14px}
+.rec b{font-family:Georgia,serif}
+.empty{color:var(--muted);font-size:14px}
+.notice{font-size:13px;color:var(--muted);background:var(--surface2);border-radius:10px;padding:9px 12px;margin:10px 0}
+.notice.warn{color:var(--danger)}
+/* Composer */
+.composer{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:20}
+.composer-in{max-width:760px;margin:0 auto}
+.microw{display:flex;gap:10px;align-items:center}
+.mic{flex:0 0 auto;width:64px;height:64px;min-height:64px;border-radius:50%;border:none;background:var(--teal);color:var(--teal-ink);font-size:26px;display:flex;align-items:center;justify-content:center}
+.mic.listening{background:var(--danger);color:#fff;animation:pulse 1.2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(180,35,24,.4)}70%{box-shadow:0 0 0 14px rgba(180,35,24,0)}100%{box-shadow:0 0 0 0 rgba(180,35,24,0)}}
+@media (prefers-reduced-motion: reduce){.mic.listening{animation:none}}
+.mic-hint{flex:1;font-size:13px;color:var(--muted)}
+.mic-hint b{color:var(--ink);display:block;font-size:14px}
+.interim{font-style:italic;color:var(--muted)}
+.textrow{display:flex;gap:8px;margin-top:10px}
+.textrow textarea{flex:1;min-height:48px;max-height:96px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:11px 12px;resize:vertical}
+.send{border-radius:12px;border:none;background:var(--teal);color:var(--teal-ink);padding:0 20px;font-weight:700}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center;font-size:13px}
+.tools.btn{min-height:38px;padding:5px 13px;font-size:13px}
+.summary{display:none}
+.summary.show{display:block}
+footer{font-size:12px;color:var(--muted);margin-top:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Live English Practice</h1>
+<p class="sub">只练对话 · 点麦克风直接说，伙伴会用语音回你、追问你，并在每轮下面给你一句更自然的说法。</p>
+
+<div class="stats" aria-label="本次练习数据">
+<div class="stat"><b id="statTime">0:00</b><span>本次时长</span></div>
+<div class="stat"><b id="statTurns">0</b><span>你说了几轮</span></div>
+<div class="stat"><b id="statWords">0</b><span>你说的词数</span></div>
+</div>
+
+<div class="tabs" role="tablist" aria-label="练习模式">
+<button class="tab" id="tabTopic" role="tab" aria-selected="true">💬 话题讨论</button>
+<button class="tab" id="tabFree" role="tab" aria-selected="false">🗣 自由聊天</button>
+</div>
+
+<div class="topics" id="topicGrid" aria-label="讨论话题"></div>
+<div class="notice" id="voiceNotice">语音用的是你手机浏览器自带的识别与朗读。第一次点麦克风时，请允许麦克风权限；识别不准时也可以直接打字，回复照样会朗读。</div>
+
+<div class="chat" id="chat" aria-live="polite"></div>
+
+<div class="feedback" id="feedback" aria-live="polite">
+<h3>这一轮的小反馈 · QUICK FEEDBACK</h3>
+<p class="natural" id="fbNatural"></p>
+<p id="fbFix"></p>
+<p id="fbExtend" style="color:var(--muted)"></p>
+<button id="fbSave">＋ 存进短语本</button>
+<button id="fbHear">🔊 听自然版</button>
+</div>
+
+<div class="row" style="margin:12px 0">
+<button class="btn primary" id="btnFinish">Finish &amp; feedback · 结束并看小结</button>
+<button class="btn" id="btnNew">新开一轮对话</button>
+</div>
+
+<section class="card summary" id="summaryCard">
+<h2>本轮小结</h2>
+<div id="summaryBody"></div>
+</section>
+
+<section class="card">
+<h2>短语本 Phrasebook</h2>
+<p class="empty" id="phraseEmpty">你存下的自然说法会出现在这里，会自动保存在这台手机的浏览器里，下次打开还在；也可以下载一份备份。</p>
+<div id="phraseList"></div>
+<div class="row" style="margin-top:10px">
+<button class="btn" id="btnDlPhrases">⬇ 下载短语本</button>
+<button class="btn ghost" id="btnCopyPhrases">复制短语本</button>
+</div>
+</section>
+
+<section class="card">
+<h2>练习记录 Records</h2>
+<p class="empty" id="recEmpty">每次点「结束并看小结」，这一轮就会记在这里，并自动保存在这台手机的浏览器里——关掉页面、下次打开都还在。换手机或清掉浏览器数据前，先下载一份备份。</p>
+<div id="recList"></div>
+<div class="row" style="margin-top:10px">
+<button class="btn" id="btnDlAll">⬇ 下载全部记录（含对话全文）</button>
+</div>
+</section>
+
+<footer>提示：语音识别在 Chrome / Edge 里最稳；iPhone Safari 若不能识别，可改用打字输入，朗读功能不受影响。对话与反馈都在本机浏览器里完成，不经过服务器。</footer>
+</div>
+
+<div class="composer">
+<div class="composer-in">
+<div class="microw">
+<button class="mic" id="btnMic" aria-label="按一下开始说话，再按一下结束">🎙</button>
+<div class="mic-hint"><b id="micState">点麦克风，开始说英语</b><span id="micInterim">建议每轮说 20–60 秒，说完再点一次麦克风。</span></div>
+</div>
+<div class="textrow">
+<textarea id="txtInput" rows="1" placeholder="用英文打字，写完点 Send…" aria-label="打字输入英文"></textarea>
+<button class="send" id="btnSend">Send</button>
+</div>
+<div class="tools">
+<button class="btn" id="btnSpeak" aria-pressed="true">🔊 朗读回复：开</button>
+<label>口音 <select id="selAccent" aria-label="选择口音"><option value="en-US">美音 US</option><option value="en-GB">英音 GB</option></select></label>
+<label>语速 <select id="selRate" aria-label="选择语速"><option value="0.85">慢一点</option><option value="1" selected>正常</option><option value="1.1">稍快</option></select></label>
+<button class="btn" id="btnStopSpeak">⏹ 停止朗读</button>
+</div>
+</div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var chat=$("chat"), feedbackEl=$("feedback");
+
+/* ---------- Topics: the six Part 2 discussion sets ---------- */
+var TOPICS=[
+{id:1, title:"Topic 1 · First impressions", zh:"还没真正了解一个人时，反而更喜欢他？",
+q:"Have you ever liked someone more before you really got to know them?",
+follow:["What first attracted you to them?","What changed your impression?","Was it one big thing, or many small things?"],
+starter:"Think of a classmate, a colleague, or someone online — you don't need a real love story."},
+{id:2, title:"Topic 2 · Afraid to know more", zh:"害怕了解更多，会破坏好印象？",
+q:"Have you ever been afraid to learn more about someone, because you didn't want to ruin a good impression?",
+follow:["What were you afraid of finding out — their past, their personality, or their values?","Would you rather know the truth early, or enjoy the feeling for longer?","Can not knowing sometimes make attraction stronger?"],
+starter:"A creator you admire online is a safe example here."},
+{id:3, title:"Topic 3 · The smallest step", zh:"喜欢一个人又不想破坏关系，最小的一步是什么？",
+q:"If you like someone but don't want to ruin the connection, what is the smallest step you would take?",
+follow:["Would you invite them for coffee, just the two of you?","Would you wait for them to show interest first?","How can you tell whether they might feel the same way?","Is there a way to get closer without putting pressure on either person?"],
+starter:"Low-pressure ideas work best: a shared interest, a group activity, a small message."},
+{id:4, title:"Topic 4 · Can a confession push someone away?", zh:"表白会不会反而把人推远？",
+q:"Can telling someone you like them actually push them away?",
+follow:["If you received a confession, would you feel uncomfortable afterwards?","Would you become more careful about spending time together?","If you were the one confessing, would you regret saying anything?","Can a friendship ever return to what it was before?"],
+starter:"Try separating the feeling itself from the pressure that comes with it."},
+{id:5, title:"Topic 5 · Different people, different reasons", zh:"会不会因为完全不同的原因被不同的人吸引？",
+q:"Can you be attracted to different people for completely different reasons?",
+follow:["Can you genuinely love someone and still find other people fascinating?","Does being attracted to someone necessarily mean you want a relationship with them?"],
+starter:"Talent, humour, kindness, calm — attraction has many different doors."},
+{id:6, title:"Topic 6 · Feelings better kept to ourselves", zh:"有些感受是不是不说更好？",
+q:"Are there feelings that are better kept to ourselves?",
+follow:["Can expressing a feeling sometimes create a problem that didn't exist before?","Should we always be honest about what we feel, or is knowing when to stay silent part of emotional maturity?","Have you ever wished someone hadn't told you how they felt?"],
+starter:"Honesty and timing are two different things — that's a good angle."}
+];
+
+/* ---------- Free-chat partner brain (local, keyword-aware) ---------- */
+var FREE_RULES=[
+{k:["travel","trip","holiday","vacation","japan","korea","thailand","kunming","flight"], r:"Travelling sounds wonderful. Where did you go most recently — and what is one moment from that trip you still remember clearly?", q:["What did you enjoy most about it?","Would you go back, or try somewhere new next time?"]},
+{k:["work","job","study","university","research","paper","exam","class"], r:"That is a big part of life. What is the most interesting part of it for you at the moment — and what is the hardest part?", q:["What are you working on this week?","If you could change one thing about it, what would it be?"]},
+{k:["food","eat","cook","restaurant","coffee","tea"], r:"Now you are making me hungry. What is the best thing you have eaten recently?", q:["Do you prefer eating out or cooking at home?","Is there a dish you could eat every week and never get tired of?"]},
+{k:["movie","film","book","music","song","drama","show"], r:"Good taste matters. Tell me more — what was the last one that really stayed with you?", q:["What made it special for you?","Would you recommend it to a friend? Why?"]},
+{k:["friend","family","mother","father","sister","brother"], r:"The people around us shape us a lot. Are you closer to your family, or to your friends?", q:["What do you usually do together?","What do you appreciate most about them?"]},
+{k:["weekend","today","yesterday","tomorrow","morning","evening"], r:"I see. And how are you feeling about it — relaxed, tired, excited?", q:["What else is in your plan?","What would make the day feel complete for you?"]},
+{k:["feel","happy","sad","tired","stressed","worried","nervous"], r:"Thank you for telling me honestly. What usually helps you when you feel that way?", q:["Has it been like this for a while, or just today?","What is one small thing that could make today a little better?"]},
+{k:["english","ielts","speaking","learn","practice"], r:"Practising like this is exactly how speaking improves. What part of English feels hardest for you — finding words, grammar, or speaking without pausing?", q:["How often do you get to speak English in real life?","What topic do you most want to be able to talk about fluently?"]}
+];
+var FREE_GENERIC=[
+"That's interesting. Can you give me one small example, so I can picture it?",
+"I like how you put that. Why do you think it happened that way?",
+"Tell me a little more — what happened next?",
+"And how did that make you feel at the time?",
+"If you could do it again, would you do anything differently?",
+"What is the main reason, if you had to pick just one?"
+];
+
+/* ---------- Common-error feedback rules ---------- */
+var FIXES=[
+{re:/\bi am agree\b/i, bad:"I am agree", good:"I agree", tip:"Agree 是动词，前面不用加 am：直接说 I agree。"},
+{re:/\bvery like\b/i, bad:"very like", good:"really like / like … very much", tip:"Like 前面不用 very，用 really，或把 very much 放到句尾。"},
+{re:/\bdiscuss about\b/i, bad:"discuss about", good:"discuss", tip:"Discuss 本身就带“关于”，后面直接加对象，不用 about。"},
+{re:/\bmarried with\b/i, bad:"married with", good:"married to", tip:"和某人结婚是 married to someone。"},
+{re:/\bdepend of\b/i, bad:"depend of", good:"depend on", tip:"Depend 固定搭配 on：it depends on…"},
+{re:/\bmore better\b/i, bad:"more better", good:"better", tip:"Better 本身已经是比较级，前面不用再加 more。"},
+{re:/\bmore easier\b/i, bad:"more easier", good:"easier", tip:"Easier 已经是比较级，不用 more。"},
+{re:/\bi am boring\b/i, bad:"I am boring", good:"I am bored", tip:"感觉无聊是 bored；boring 是“让人无聊”的意思，说自己 boring 就变成“我很无聊（讨厌）”啦。"},
+{re:/\bhe don't\b|\bshe don't\b|\bit don't\b/i, bad:"he/she don't", good:"he/she doesn't", tip:"第三人称单数用 doesn't，不用 don't。"},
+{re:/\bdid you went\b|\bdid you went\b|\bwent to home\b/i, bad:"went to home", good:"went home", tip:"Home 前面不加 to：go home / went home。"},
+{re:/\bin the last day\b/i, bad:"in the last day", good:"yesterday / on the last day", tip:"指昨天直接说 yesterday 更自然。"},
+{re:/\b informations\b/i, bad:"informations", good:"information", tip:"Information 是不可数名词，没有复数形式。"},
+{re:/\b advices\b/i, bad:"advices", good:"advice / pieces of advice", tip:"Advice 不可数，想计数说 pieces of advice。"},
+{re:/\balthough\b[^.]{0,120}\bbut\b/i, bad:"although … but …", good:"although …（不用 but）", tip:"Although 和 but 在英文里不能同时用，留一个就好——这是中文母语者最常见的错误之一。"},
+{re:/\bbecause\b[^.]{0,120}\bso\b/i, bad:"because … so …", good:"because …（不用 so）", tip:"Because 和 so 同样不能连用，英文里选一个。"},
+{re:/\bopen the light\b|\bclose the light\b/i, bad:"open / close the light", good:"turn on / turn off the light", tip:"开关电器用 turn on / turn off，不用 open / close。"},
+{re:/\bplay (the)?phone\b/i, bad:"play phone", good:"use my phone / be on my phone", tip:"玩手机地道说法是 be on my phone。"},
+{re:/\bi think so not\b|\bi don't think so\b/i, bad:"", good:"", tip:""},
+{re:/\bvery much happy\b/i, bad:"very much happy", good:"very happy", tip:"Very much 不修饰形容词，直接说 very happy。"}
+];
+
+/* ---------- State (in-memory only; export to save) ---------- */
+var state={ mode:"topic", topic:null, followIdx:0, turns:0, words:0, startAt:null, timer:null, seconds:0,
+phrases:[], records:[], transcript:[], lastNatural:"", genericIdx:0, freeQ:[]};
+
+/* ---------- Local persistence: records & phrasebook live in THIS browser ---------- */
+var STORE_KEY="live-english-practice-v1";
+function persist(){
+try{ localStorage.setItem(STORE_KEY, JSON.stringify({phrases:state.phrases, records:state.records})); }catch(e){}
+}
+function restore(){
+try{
+var raw=localStorage.getItem(STORE_KEY); if(!raw) return;
+var data=JSON.parse(raw);
+if(data && Array.isArray(data.phrases)) state.phrases=data.phrases;
+if(data && Array.isArray(data.records)) state.records=data.records;
+}catch(e){}
+}
+
+function speak(text){
+if(!$("btnSpeak").dataset.on) return;
+try{
+var u=new SpeechSynthesisUtterance(text);
+u.lang=$("selAccent").value; u.rate=parseFloat($("selRate").value);
+var vs=window.speechSynthesis.getVoices();
+for(var i=0;i<vs.length;i++){ if(vs[i].lang===u.lang){ u.voice=vs[i]; break;}}
+window.speechSynthesis.cancel(); window.speechSynthesis.speak(u);
+}catch(e){}
+}
+function stopSpeak(){ try{ window.speechSynthesis.cancel();}catch(e){}}
+
+function addMsg(who, cls, text){
+var d=document.createElement("div"); d.className="msg "+cls;
+var w=document.createElement("span"); w.className="who"; w.textContent=who; d.appendChild(w);
+var t=document.createElement("span"); t.textContent=text; d.appendChild(t);
+if(cls==="ai"){
+var b=document.createElement("button"); b.className="hear"; b.textContent="🔊 再听一遍";
+b.addEventListener("click",function(){ var old=$("btnSpeak").dataset.on; $("btnSpeak").dataset.on="1"; speak(text); if(!old) delete $("btnSpeak").dataset.on;});
+d.appendChild(document.createElement("br")); d.appendChild(b);
+}
+chat.appendChild(d);
+state.transcript.push((cls==="me"?"You: ":cls==="ai"?"Partner: ":"— ")+text);
+d.scrollIntoView({block:"end",behavior:"smooth"});
+}
+function aiSay(text){ addMsg("Partner","ai",text); speak(text);}
+
+function startTimer(){
+if(state.timer) return; state.startAt=Date.now();
+state.timer=setInterval(function(){ state.seconds++; var m=Math.floor(state.seconds/60), s=state.seconds%60;
+$("statTime").textContent=m+":"+(s<10?"0":"")+s;},1000);
+}
+
+/* ---------- Feedback engine ---------- */
+function naturalize(text){
+var t=" "+text.trim()+" ";
+FIXES.forEach(function(f){ if(f.re && f.good && f.re.test(t)){ t=t.replace(f.re,f.good);}});
+t=t.replace(/\bi\b/g,"I").replace(/\bdon't\b/gi,"don't").replace(/\s+/g," ").trim();
+t=t.replace(/\bi am\b/gi,"I'm").replace(/\bI do not\b/g,"I don't").replace(/\bthat is\b/gi,"that's").replace(/\bit is\b/gi,"it's");
+if(t &&!/[.!?]$/.test(t)) t+=".";
+if(t) t=t.charAt(0).toUpperCase()+t.slice(1);
+return t;
+}
+function makeFeedback(text){
+var fix=null;
+for(var i=0;i<FIXES.length;i++){ if(FIXES[i].re.test(text) && FIXES[i].tip){ fix=FIXES[i]; break;}}
+var words=text.trim().split(/\s+/).filter(Boolean);
+var extend="";
+if(words.length<8) extend="试着说长一点：先给理由（because…），再举一个小例子（for example…），答案立刻就立体了。";
+else if(!/because|so |for example|for instance|but |however/i.test(text)) extend="想再进阶：加一个 because 给理由，或加一个 for example 举例，讨论课里这样最加分。";
+else if(!/feel|felt|think|believe|in my opinion/i.test(text)) extend="已经很完整了。再加一句自己的感受或看法（I felt… / In my opinion…）会更像真讨论。";
+else extend="这一轮有理由、有例子、还有看法，结构很完整，保持这个节奏。";
+if(!fix) fix={tip:"这一轮没抓到明显的常见错误。用词可以再升级一点：把 good 换成具体词（rewarding / relaxing / eye-opening），表达会更地道。"};
+return {natural:naturalize(text), tip:fix.tip, extend:extend};
+}
+function showFeedback(text){
+var fb=makeFeedback(text); state.lastNatural=fb.natural;
+$("fbNatural").textContent="更自然的说法： “"+fb.natural+"”";
+$("fbFix").textContent="值得改的一处： "+fb.tip;
+$("fbExtend").textContent="说长一点： "+fb.extend;
+feedbackEl.classList.add("show");
+}
+
+/* ---------- Partner reply logic ---------- */
+function partnerReply(userText){
+var lower=userText.toLowerCase();
+if(state.mode==="topic" && state.topic){
+if(state.followIdx < state.topic.follow.length){
+var q=state.topic.follow[state.followIdx]; state.followIdx++;
+var ack=["Good point.","I see what you mean.","That's honest.","Interesting — that makes sense."];
+return ack[state.turns % ack.length]+" "+q;
+}
+return "You've covered this topic really well. Shall we pick another topic above, or switch to Free Chat and talk about anything you like?";
+}
+for(var i=0;i<FREE_RULES.length;i++){
+var r=FREE_RULES[i];
+for(var j=0;j<r.k.length;j++){ if(lower.indexOf(r.k[j])!==-1){ state.freeQ=r.q.slice(); return r.r;}}
+}
+if(state.freeQ.length) return state.freeQ.shift();
+if(/\?$/.test(userText.trim())){
+return "Good question. My honest answer is: it depends on the person and the timing. What made you ask that?";
+}
+var g=FREE_GENERIC[state.genericIdx % FREE_GENERIC.length]; state.genericIdx++;
+return g;
+}
+
+function handleUser(text){
+text=(text||"").trim(); if(!text) return;
+startTimer();
+addMsg("You","me",text);
+state.turns++; state.words+=text.split(/\s+/).filter(Boolean).length;
+$("statTurns").textContent=state.turns; $("statWords").textContent=state.words;
+showFeedback(text);
+setTimeout(function(){ aiSay(partnerReply(text));},450);
+}
+
+/* ---------- Topics UI ---------- */
+var grid=$("topicGrid");
+TOPICS.forEach(function(tp){
+var b=document.createElement("button"); b.className="topic"; b.setAttribute("aria-pressed","false");
+b.innerHTML=""; var s=document.createElement("strong"); s.textContent=tp.title;
+var z=document.createElement("span"); z.textContent=tp.zh; b.appendChild(s); b.appendChild(z);
+b.addEventListener("click",function(){
+var all=grid.querySelectorAll(".topic"); for(var i=0;i<all.length;i++) all[i].setAttribute("aria-pressed","false");
+b.setAttribute("aria-pressed","true"); selectTopic(tp);
+});
+grid.appendChild(b);
+});
+function selectTopic(tp){
+state.mode="topic"; state.topic=tp; state.followIdx=0; setTabs();
+addMsg("Topic","sys",tp.title+" — "+tp.zh);
+aiSay(tp.q+" Take your time — about thirty to sixty seconds is perfect. "+tp.starter);
+}
+function setTabs(){
+$("tabTopic").setAttribute("aria-selected", state.mode==="topic"?"true":"false");
+$("tabFree").setAttribute("aria-selected", state.mode==="free"?"true":"false");
+grid.style.display = state.mode==="topic"? "grid": "none";
+}
+$("tabTopic").addEventListener("click",function(){ state.mode="topic"; setTabs();});
+$("tabFree").addEventListener("click",function(){
+state.mode="free"; state.topic=null; setTabs();
+aiSay("Free chat it is. Tell me anything — your day, a plan, a feeling, or ask me a question in English. I'll keep the conversation going.");
+});
+
+/* ---------- Speech recognition ---------- */
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition, recog=null, listening=false;
+if(!SR){ $("voiceNotice").textContent="⚠ 你当前的浏览器不支持语音识别（常见于旧版 Safari）。可以照常打字练习，伙伴的回复仍会朗读出来；想用语音输入，建议用 Chrome 打开本页。"; $("voiceNotice").classList.add("warn"); $("btnMic").style.opacity=".45";}
+function toggleMic(){
+if(!SR){ $("txtInput").focus(); return;}
+if(listening){ try{recog.stop();}catch(e){} return;}
+stopSpeak();
+recog=new SR(); recog.lang=$("selAccent").value; recog.interimResults=true; recog.continuous=true;
+var finalText="";
+recog.onresult=function(ev){
+var interim="";
+for(var i=ev.resultIndex;i<ev.results.length;i++){
+if(ev.results[i].isFinal) finalText+=ev.results[i][0].transcript;
+else interim+=ev.results[i][0].transcript;
+}
+$("micInterim").innerHTML=interim?('<span class="interim">'+interim.replace(/</g,"&lt;")+"</span>"):(finalText?finalText.replace(/</g,"&lt;"):"正在听…说完再点一次麦克风。");
+};
+recog.onend=function(){ listening=false; $("btnMic").classList.remove("listening"); $("btnMic").textContent="🎙"; $("micState").textContent="点麦克风，开始说英语";
+if(finalText.trim()){ handleUser(finalText); finalText="";}};
+recog.onerror=function(ev){ if(ev.error==="not-allowed"){ $("micInterim").textContent="麦克风没被允许：请在浏览器设置里允许本页使用麦克风，再试一次。";}};
+try{ recog.start(); listening=true; $("btnMic").classList.add("listening"); $("btnMic").textContent="⏹"; $("micState").textContent="正在听… 说完点 ⏹ 结束"; startTimer();}catch(e){}
+}
+$("btnMic").addEventListener("click",toggleMic);
+
+/* ---------- Text input ---------- */
+$("btnSend").addEventListener("click",function(){ var v=$("txtInput").value; $("txtInput").value=""; handleUser(v);});
+$("txtInput").addEventListener("keydown",function(e){ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); $("btnSend").click();}});
+
+/* ---------- Tools ---------- */
+var speakBtn=$("btnSpeak"); speakBtn.dataset.on="1";
+speakBtn.addEventListener("click",function(){ if(speakBtn.dataset.on){ delete speakBtn.dataset.on; speakBtn.textContent="🔇 朗读回复：关"; speakBtn.setAttribute("aria-pressed","false"); stopSpeak();} else { speakBtn.dataset.on="1"; speakBtn.textContent="🔊 朗读回复：开"; speakBtn.setAttribute("aria-pressed","true");}});
+$("btnStopSpeak").addEventListener("click",stopSpeak);
+$("fbHear").addEventListener("click",function(){ if(state.lastNatural){ var old=speakBtn.dataset.on; speakBtn.dataset.on="1"; speak(state.lastNatural); if(!old) delete speakBtn.dataset.on;}});
+$("fbSave").addEventListener("click",function(){
+if(!state.lastNatural) return;
+if(state.phrases.indexOf(state.lastNatural)===-1){ state.phrases.push(state.lastNatural); renderPhrases(); persist(); }
+$("fbSave").textContent="✓ 已存进短语本"; setTimeout(function(){$("fbSave").textContent="＋ 存进短语本";},1400);
+});
+
+/* ---------- Phrasebook & records ---------- */
+function renderPhrases(){
+var list=$("phraseList"); list.innerHTML="";
+$("phraseEmpty").style.display=state.phrases.length?"none":"block";
+state.phrases.forEach(function(p){ var d=document.createElement("div"); d.className="phrase"; d.textContent=p; list.appendChild(d);});
+}
+function download(name, text){
+var blob=new Blob([text],{type:"text/plain;charset=utf-8"});
+var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click();
+setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove();},400);
+}
+$("btnDlPhrases").addEventListener("click",function(){
+if(!state.phrases.length){ $("phraseEmpty").textContent="短语本还是空的：先练几轮，把反馈里的自然说法存进来再下载。"; return;}
+download("english-phrasebook.txt","My English Phrasebook\n=====================\n\n"+state.phrases.map(function(p,i){return (i+1)+". "+p;}).join("\n"));
+});
+$("btnCopyPhrases").addEventListener("click",function(){
+if(!state.phrases.length) return;
+var txt=state.phrases.join("\n");
+if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt); $("btnCopyPhrases").textContent="✓ 已复制"; setTimeout(function(){$("btnCopyPhrases").textContent="复制短语本";},1400);}
+});
+function renderRecords(){
+var list=$("recList"); list.innerHTML="";
+$("recEmpty").style.display=state.records.length?"none":"block";
+state.records.forEach(function(r){
+var d=document.createElement("div"); d.className="rec";
+var b=document.createElement("b"); b.textContent=r.title;
+var s=document.createElement("span"); s.textContent=" · "+r.date+" · "+r.turns+" 轮 · 说了 "+r.words+" 词 · 用时 "+r.duration;
+d.appendChild(b); d.appendChild(s); list.appendChild(d);
+});
+}
+$("btnDlAll").addEventListener("click",function(){
+if(!state.records.length &&!state.transcript.length){ $("recEmpty").textContent="还没有记录：先练一轮，点「结束并看小结」后就能下载。"; return;}
+var out="Live English Practice — 练习记录\n导出时间："+new Date().toLocaleString()+"\n\n";
+state.records.forEach(function(r,i){ out+=""+r.title+" · "+r.date+" · "+r.turns+" 轮 · "+r.words+" 词 · "+r.duration+"\n"+r.body+"\n\n—— 对话全文 ——\n"+r.log+"\n\n================================\n\n";});
+if(state.transcript.length){ out+="\n"+state.transcript.join("\n")+"\n";}
+if(state.phrases.length){ out+="\n短语本：\n"+state.phrases.map(function(p,i){return (i+1)+". "+p;}).join("\n")+"\n";}
+download("english-practice-records.txt",out);
+});
+
+/* ---------- Finish & new ---------- */
+$("btnFinish").addEventListener("click",function(){
+if(state.turns===0){ addMsg("Tip","sys","先说一轮再结束哦：点麦克风，或在下面打字。"); return;}
+stopSpeak();
+var mins=Math.floor(state.seconds/60), secs=state.seconds%60;
+var dur=mins+" 分 "+secs+" 秒";
+var title=state.mode==="topic"&&state.topic?state.topic.title:"自由聊天 Free Chat";
+var good= state.words>=120? "这一轮你说了 "+state.words+" 词，量很扎实，长回答正是讨论课最需要的。":
+state.words>=50? "这一轮你说了 "+state.words+" 词，已经能把一个观点说完整了。":
+"这一轮先热了身（"+state.words+" 词）。下一轮试着每轮多加一句理由或例子。";
+var focus= state.turns>=4? "下一轮注意：开头先直接表态（I think… / Yes, because…），再展开，结构会更清楚。":
+"下一轮注意：别只答一句话——表态 + 理由 + 一个小例子，就是完整的 40 秒回答。";
+var body=good+" "+focus+(state.phrases.length?" 本轮已存 "+state.phrases.length+" 句自然说法进短语本，记得下载保存。":" 看到反馈里好的自然说法，记得点「存进短语本」。");
+$("summaryBody").innerHTML="";
+var p1=document.createElement("p"); p1.textContent="✔ 说得好的地方："+good;
+var p2=document.createElement("p"); p2.textContent="→ 下一轮注意："+focus;
+var p3=document.createElement("p"); p3.textContent="本轮数据："+state.turns+" 轮 · "+state.words+" 词 · 用时 "+dur+"。记录已自动存入下方「练习记录」，保存在这台手机的浏览器里，下次打开还在。";
+$("summaryBody").appendChild(p1); $("summaryBody").appendChild(p2); $("summaryBody").appendChild(p3);
+$("summaryCard").classList.add("show");
+state.records.push({title:title,date:new Date().toLocaleString(),turns:state.turns,words:state.words,duration:dur,body:body,log:state.transcript.join("\n")});
+renderRecords(); persist();
+aiSay("Well done — that is a complete practice round. Your summary is on the page, and this session has been saved to your records in this browser, so it will still be here next time you open the page.");
+$("summaryCard").scrollIntoView({behavior:"smooth",block:"center"});
+});
+$("btnNew").addEventListener("click",function(){
+stopSpeak(); chat.innerHTML=""; state.transcript=[]; state.turns=0; state.words=0; state.seconds=0; state.followIdx=0;
+$("statTurns").textContent="0"; $("statWords").textContent="0"; $("statTime").textContent="0:00";
+feedbackEl.classList.remove("show"); $("summaryCard").classList.remove("show");
+aiSay("New conversation. Pick a topic above, or just start talking — I'm listening.");
+});
+
+/* ---------- Welcome ---------- */
+restore(); renderPhrases(); renderRecords();
+if(window.speechSynthesis){ window.speechSynthesis.getVoices();}
+aiSay("Hi! Pick a topic above, or tap Free Chat. Press the big microphone and speak — I'll reply out loud.");
+})();
+</script>
+</body>
+</html>
